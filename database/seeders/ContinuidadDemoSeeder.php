@@ -138,7 +138,8 @@ class ContinuidadDemoSeeder extends Seeder
                             'cantidad'        => $qty,
                             'stock_anterior'  => $antes,
                             'stock_nuevo'     => $nuevo,
-                            'motivo'          => "Recepción compra #{$ent['compra_id']}",
+                            'motivo'          => "compra",
+                            'referencia'      => $ent['compra_id'],
                             'created_at'      => "{$diaStr} 08:30:00",
                             'updated_at'      => "{$diaStr} 08:30:00",
                         ]);
@@ -258,7 +259,8 @@ class ContinuidadDemoSeeder extends Seeder
                             'cantidad'        => $qty,
                             'stock_anterior'  => $antes,
                             'stock_nuevo'     => $nuevo,
-                            'motivo'          => "Venta {$numComp}",
+                            'motivo'          => "venta",
+                            'referencia'      => $numComp,
                             'created_at'      => $fechaHora,
                             'updated_at'      => $fechaHora,
                         ]);
