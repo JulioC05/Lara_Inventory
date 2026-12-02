@@ -117,7 +117,7 @@
                 </div>
             </div>
 
-            {{-- Card Principal con Tabla de Productos (Imagen 1) --}}
+            {{-- Card Principal con Tabla de Productos --}}
             <div class="card">
                 <div class="card-datatable text-nowrap">
                     <div class="dt-container dt-bootstrap5">
@@ -152,7 +152,6 @@
                                     $dhat = $p->pronostico->demand_forecast_d ?? 0;
                                     $stock = $p->stock;
 
-                                    // Lógica de 3 alertas sin duplicación (Imagen 5)
                                     if ($stock <= $ss) {
                                         $badgeClass = 'bg-label-danger';
                                         $estadoTexto = 'Crítico';
@@ -194,7 +193,7 @@
                 </div>
             </div>
 
-            {{-- MODAL DIAGNÓSTICO EN 4 SECTORES (Imágenes 2, 3, 4 y 5) --}}
+            {{-- MODAL DIAGNÓSTICO EN 4 SECTORES --}}
             @foreach ($productos as $p)
                 @php
                     $rop = $p->pronostico->punto_reorden_rop ?? 0;
@@ -206,10 +205,17 @@
                     $mape = $p->pronostico->mape_evaluacion ?? 0;
                     $deficit = max(0, $rop - $stock);
 
-                    // Lógica proporcional para la visualización del visualizador continuo (Sector C)
-                    $maxEscala = max($stock, $rop * 1.5, 10);
-                    $posStockPct = min(100, max(0, round(($stock / $maxEscala) * 100)));
-                    $posRopPct = min(100, max(0, round(($rop / $maxEscala) * 100)));
+                    // Posición visual coherente con las 3 zonas (0-50% Óptimo, 50-80% Reposición, 80-100% Crítico)
+                    if ($stock > $rop) {
+                        $ratioOptimo = min(1, ($stock - $rop) / max($rop, 1));
+                        $posIndicadorPct = round(45 - $ratioOptimo * 38);
+                    } elseif ($stock > $ss) {
+                        $ratioRepo = ($rop - $stock) / max($rop - $ss, 1);
+                        $posIndicadorPct = round(52 + $ratioRepo * 25);
+                    } else {
+                        $ratioCrit = $ss > 0 ? ($ss - $stock) / $ss : 1;
+                        $posIndicadorPct = round(82 + $ratioCrit * 14);
+                    }
                 @endphp
 
                 <div class="modal fade" id="modalAnalisis{{ $p->id }}" tabindex="-1" aria-hidden="true">
@@ -227,7 +233,7 @@
 
                             <div class="modal-body p-4">
 
-                                {{-- SECTOR A: PROYECCIÓN DE DEMANDA (Imagen 2) --}}
+                                {{-- SECTOR A: PROYECCIÓN DE DEMANDA --}}
                                 <div class="card border-0 bg-label-secondary mb-4">
                                     <div class="card-body">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -251,7 +257,7 @@
                                     </div>
                                 </div>
 
-                                {{-- SECTOR B: INDICADORES CALCULADOS (Imagen 3 - Orden Priorizado) --}}
+                                {{-- SECTOR B: INDICADORES CALCULADOS --}}
                                 <div class="mb-4">
                                     <h6 class="fw-bold text-heading mb-3">B. Indicadores calculados</h6>
                                     <div class="table-responsive">
@@ -264,7 +270,7 @@
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td>1. Demanda prevista durante Lead Time ( d&#770;_LT)</td>
+                                                    <td>1. Demanda diaria prevista en Lead Time ( d&#770; )</td>
                                                     <td class="text-end fw-bold text-primary">{{ $dhat }} un./día
                                                     </td>
                                                 </tr>
@@ -301,7 +307,7 @@
                                     </div>
                                 </div>
 
-                                {{-- SECTOR C: COMPORTAMIENTO DEL INVENTARIO (Imagen 4 - Visualizador de 3 Zonas) --}}
+                                {{-- SECTOR C: COMPORTAMIENTO DEL INVENTARIO (3 Zonas Alineadas + Marcador) --}}
                                 <div class="mb-4">
                                     <h6 class="fw-bold text-heading mb-1">C. Comportamiento del inventario</h6>
                                     <p class="text-muted small mb-3">Visualización continua del nivel de inventario sobre
@@ -310,19 +316,29 @@
                                     <div class="p-3 border rounded-3 bg-white">
                                         <div class="d-flex justify-content-between small text-muted mb-2">
                                             <span>Stock actual: <strong>{{ $stock }} u.</strong></span>
-                                            <span class="text-danger fw-bold">ROP: {{ $rop }} u.</span>
+                                            <span>SS: <strong>{{ $ss }} u.</strong> • <span
+                                                    class="text-danger fw-bold">ROP: {{ $rop }} u.</span></span>
                                         </div>
 
-                                        {{-- Barra continua dividida en 3 zonas (Verde, Naranja, Roja) --}}
-                                        <div class="position-relative my-3" style="height: 22px;">
+                                        {{-- Barra continua dividida en 3 zonas coherentes con el sistema --}}
+                                        <div class="position-relative my-3" style="height: 24px;">
                                             <div class="progress w-100 rounded-pill overflow-hidden"
                                                 style="height: 100%;">
                                                 <div class="progress-bar bg-success" role="progressbar"
-                                                    style="width: 50%;" title="Zona Óptima">Óptimo</div>
-                                                <div class="progress-bar bg-warning" role="progressbar"
-                                                    style="width: 30%;" title="Zona Alerta">Alerta</div>
+                                                    style="width: 50%;" title="Zona Óptima (Stock > ROP)">Óptimo</div>
+                                                <div class="progress-bar bg-warning text-dark fw-semibold"
+                                                    role="progressbar" style="width: 30%;"
+                                                    title="Zona Reposición (SS < Stock ≤ ROP)">Reposición</div>
                                                 <div class="progress-bar bg-danger" role="progressbar"
-                                                    style="width: 20%;" title="Zona Reposición / Crítica">Reposición</div>
+                                                    style="width: 20%;" title="Zona Crítica (Stock ≤ SS)">Crítico</div>
+                                            </div>
+                                            {{-- Marcador visual de posición del stock actual --}}
+                                            <div class="position-absolute top-0 translate-middle-x"
+                                                style="left: {{ $posIndicadorPct }}%; height: 28px; margin-top: -2px;"
+                                                title="Nivel actual: {{ $stock }} u.">
+                                                <div
+                                                    style="width: 4px; height: 100%; background-color: #1e293b; border-radius: 2px; box-shadow: 0 0 0 2px #fff;">
+                                                </div>
                                             </div>
                                         </div>
 
@@ -349,7 +365,7 @@
                                     </div>
                                 </div>
 
-                                {{-- SECTOR D: RECOMENDACIÓN DEL SISTEMA (Imagen 5) --}}
+                                {{-- SECTOR D: RECOMENDACIÓN DEL SISTEMA --}}
                                 <div>
                                     <h6 class="fw-bold text-heading mb-2">D. Recomendación del sistema</h6>
 

@@ -43,5 +43,10 @@ class DatabaseSeeder extends Seeder
 
         // 4. Recalcular la tabla comparativa evaluacion_kpis (Pre-Test vs Post-Test)
         $this->command->call('kpis:recalcular');
+
+        // 5. Extender movimientos operativos hasta el 01/12/2026 para demostración en vivo
+        $this->call([
+            ContinuidadDemoSeeder::class,
+        ]);
     }
 }
