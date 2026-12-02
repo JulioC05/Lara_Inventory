@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Proveedor;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,15 +17,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::firstOrCreate(
-        //     ['email' => env('ADMIN_EMAIL', 'admin@admin.com')],
-        //     [
-        //         'name' => 'Admin',
-        //         'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
-        //         'activo' => true,
-        //         'rol' => 'admin'
-        //     ]
-        // );
         $this->call([
             RoleSeeder::class,
             UserSeeder::class,
@@ -33,8 +25,23 @@ class DatabaseSeeder extends Seeder
             CategoriaSeeder::class,
             MarcaSeeder::class,
             ProductoSeeder::class,
-            VentaSeeder::class,
-            // Aquí irán tus otros seeders más adelante...
+            ProveedorSeeder::class,
+            HistoricoVentasSeeder::class,
+            PreTestSeeder::class,
         ]);
+
+        // 1. Generar post_test_data.json calibrado usando el cierre real de stock del Pre-Test
+        // $this->command->call('posttest:generar-json');
+
+        // 2. Poblar el Post-Test en la base de datos
+        $this->call([
+            PostTestInventarioSeeder::class,
+        ]);
+
+        // 3. Sincronizar pronósticos reales con la API de Python/Prophet (genera prophet_eval.json)
+        $this->command->call('prophet:actualizar');
+
+        // 4. Recalcular la tabla comparativa evaluacion_kpis (Pre-Test vs Post-Test)
+        $this->command->call('kpis:recalcular');
     }
 }

@@ -64,4 +64,9 @@ class Producto extends Model
     {
         return $this->hasMany(DetalleVenta::class);
     }
+
+    public function pronostico()
+    {
+        return $this->hasOne(PronosticoInventario::class, 'producto_id');
+    }
 }

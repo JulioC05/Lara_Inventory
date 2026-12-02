@@ -59,8 +59,10 @@
                                 <span class="badge bg-label-info p-2 rounded"><i class="bx bx-user text-info"></i></span>
                             </div>
                         </div>
-                        <span class="fw-semibold d-block mb-1">Proveedor Top: <h4 class="card-title mb-1 text-nowrap">
-                                {{ $proveedorTop->razon_social ?? 'Ninguno' }}</h4></span>
+                        <span class="fw-semibold d-block mb-1">Proveedor Top:</span>
+                        <h4 class="card-title mb-1 text-truncate" title="{{ $proveedorTop->razon_social ?? 'Ninguno' }}">
+                            {{ $proveedorTop->razon_social ?? 'Ninguno' }}
+                        </h4>
                         <small class="text-muted">S/. {{ number_format($proveedorTop->total_proveedor ?? 0, 2) }}</small>
                     </div>
                 </div>

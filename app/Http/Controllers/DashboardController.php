@@ -43,8 +43,9 @@ class DashboardController extends Controller
         )
             ->sum('cantidad');
 
-        $productosBajoStock = Producto::whereColumn('stock','<=','stock_minimo')->count();
+        $productosBajoStock = Producto::whereColumn('stock', '<=', 'stock_minimo')->count();
 
+        $totalStockSeguridad = DB::table('pronosticos_inventario')->sum('stock_seguridad_ss') ?? 0;
         /*
 |--------------------------------------------------------------------------
 | VENTAS ULTIMOS 7 DIAS
@@ -82,10 +83,28 @@ class DashboardController extends Controller
 | PRODUCTOS MAS VENDIDOS
 |--------------------------------------------------------------------------
 */
+        // $productosMasVendidos = DetalleVenta::select(
+        //     'producto_id',
+        //     DB::raw('SUM(cantidad) as total_vendidos')
+        // )
+        //     ->with('producto')
+        //     ->groupBy('producto_id')
+        //     ->orderByDesc('total_vendidos')
+        //     ->take(5)
+        //     ->get();
+
         $productosMasVendidos = DetalleVenta::select(
             'producto_id',
             DB::raw('SUM(cantidad) as total_vendidos')
         )
+            ->whereHas('venta', function ($query) {
+                $query->whereBetween('fecha_venta', [
+                    now()->startOfMonth(),
+                    now()->endOfMonth(),
+                ])
+                // Si tu tabla ventas tiene columna 'estado' y quieres excluir anuladas, descomenta:
+                ->where('estado', '!=', 'anulada');
+            })
             ->with('producto')
             ->groupBy('producto_id')
             ->orderByDesc('total_vendidos')
@@ -105,6 +124,11 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        $alertasRopActivas = DB::table('productos as p')
+            ->join('pronosticos_inventario as pi', 'p.id', '=', 'pi.producto_id')
+            ->whereColumn('p.stock', '<=', 'pi.punto_reorden_rop')
+            ->count();
+
         return view(
             "modules.dashboard.index",
             compact(
@@ -113,10 +137,12 @@ class DashboardController extends Controller
                 'ventasMes',
                 'productosVendidosHoy',
                 'productosBajoStock',
+                'alertasRopActivas',
                 'fechas',
                 'totales',
                 'productosMasVendidos',
-                'ultimosMovimientos'
+                'ultimosMovimientos',
+                'totalStockSeguridad'
             )
         );
     }

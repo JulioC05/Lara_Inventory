@@ -11,9 +11,11 @@ class CategoriaSeeder extends Seeder
     {
         $categorias = [
             'Cervezas',
+            'Pisco',
             'Whisky',
             'Ron',
             'Vodka',
+            'Vinos',
             'Vino Tinto',
             'Vino Blanco',
             'Vino Rosado',

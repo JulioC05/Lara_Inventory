@@ -21,6 +21,13 @@
 
                 </div>
             </div>
+            <div class="row mt-12">
+                <div class="col-xl-12">
+
+                    @include('modules.dashboard.tables.predictive-intelligence')
+
+                </div>
+            </div>
         </div>
     </div>
 @endsection

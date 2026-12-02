@@ -26,10 +26,25 @@ class VentaController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $titulo = 'Administrar Ventas';
-        $ventas = Venta::with(['cliente', 'usuario'])->latest()->get();
+        $buscar = $request->input('buscar');
+
+        $ventas = Venta::with(['cliente', 'usuario'])
+            ->when($buscar, function ($query, $buscar) {
+                $query->where('numero_comprobante', 'like', "%{$buscar}%")
+                    ->orWhereHas('cliente', function ($q) use ($buscar) {
+                        $q->where('nombre', 'like', "%{$buscar}%")
+                            ->orWhere('apellido', 'like', "%{$buscar}%")
+                            ->orWhere('razon_social', 'like', "%{$buscar}%")
+                            ->orWhere('numero_documento', 'like', "%{$buscar}%");
+                    });
+            })
+            ->latest('fecha_venta')
+            ->paginate(10)
+            ->withQueryString();
+
         return view('modules.ventas.index', compact('ventas', 'titulo'));
     }
 

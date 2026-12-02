@@ -7,6 +7,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Inventory\MarcaController;
 use App\Http\Controllers\Inventory\ProductoController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PronosticoController;
 use App\Http\Controllers\Purchases\CompraController;
 use App\Http\Controllers\Purchases\ProveedorController;
 use App\Http\Controllers\PushSubscriptionController;
@@ -83,6 +84,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/compras/{id}/pdf', [CompraController::class, 'descargarPdf'])->name('compras.pdf');
 
         Route::resource('compras', CompraController::class)->only(['index', 'create', 'store', 'show']);
+
+        Route::get('/inventario/pronosticos', [PronosticoController::class, 'index'])->name('inventario.pronosticos');
+        Route::post('/inventario/pronosticos/sincronizar', [PronosticoController::class, 'sincronizar'])->name('prophet.sincronizar');
     });
 });
 

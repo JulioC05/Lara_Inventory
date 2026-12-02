@@ -72,19 +72,24 @@
                     </div>
                 </div>
 
-                {{-- Bajo Stock --}}
-
+                {{-- Bajo Stock (Convertida en Card con Redirección según Rol) --}}
                 <div class="col-lg-3 col-md-6 col-sm-6">
-                    <div class="card">
+                    <div class="card border-0 shadow-xs">
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
                                 <div class="card-info">
                                     <p class="text-heading mb-1">Bajo Stock</p>
                                     <div class="d-flex align-items-center mb-1">
-                                        <h4 class="card-title mb-0 me-2">{{ $productosBajoStock }}</h4>
-                                        {{-- <span class="text-success">(+18%)</span> --}}
+                                        <h4 class="card-title mb-0 me-2 text-danger">{{ $productosBajoStock }}</h4>
                                     </div>
-                                    <span>Productos críticos</span>
+                                    @hasanyrole('Admin|Almacen')
+                                        <a href="{{ route('inventario.pronosticos') }}"
+                                            class="text-warning small fw-semibold text-decoration-none">
+                                            Ver detalle &rarr;
+                                        </a>
+                                    @else
+                                        <span>Productos críticos</span>
+                                    @endhasanyrole
                                 </div>
                                 <div class="card-icon">
                                     <span class="badge bg-label-warning rounded p-2">

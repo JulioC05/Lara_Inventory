@@ -10,28 +10,31 @@ class MarcaSeeder extends Seeder
     public function run(): void
     {
         $marcas = [
+            'Pilsen Callao',
             'Cusqueña',
-            'Pilsen',
+            'Cristal',
             'Corona',
             'Heineken',
             'Budweiser',
+
+            'Santiago Queirolo',
+            'Pisco Puro Italia',
+            'Tabernero',
+            'Tacama',
+            'Casillero del Diablo',
+
+            'Cartavio',
+            'Flor de Caña',
+            'Havana Club',
+            'Bacardí',
 
             'Johnnie Walker',
             'Jack Daniel\'s',
             'Chivas Regal',
             'Ballantine\'s',
 
-            'Havana Club',
-            'Cartavio',
-            'Bacardí',
-
             'Absolut',
             'Smirnoff',
-
-            'Casillero del Diablo',
-            'Tacama',
-            'Tabernero',
-            'Santiago Queirolo',
 
             'Red Bull',
             'Volt',
